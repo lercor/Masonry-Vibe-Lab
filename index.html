@@ -1,0 +1,2669 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="aurora">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>星光靈感牆 · MASONRY VIBE LAB</title>
+  <style>
+    /* =====================================================================
+       1. 三大視覺主題 CSS 變數系統 (零外部套件 · 純原生 CSS)
+       ===================================================================== */
+    :root,
+    [data-theme="aurora"] {
+      --bg-page: #0a0f1c;
+      --bg-nav: rgba(12, 18, 34, 0.84);
+      --bg-card: rgba(20, 28, 48, 0.78);
+      --bg-card-hover: rgba(28, 39, 66, 0.92);
+      --bg-elevated: #0f172a;
+      --bg-input: rgba(30, 41, 59, 0.74);
+      --bg-code: rgba(8, 12, 24, 0.9);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --border-subtle: rgba(148, 163, 184, 0.18);
+      --border-hover: rgba(56, 189, 248, 0.58);
+      --accent-primary: #38bdf8;
+      --accent-secondary: #a78bfa;
+      --accent-glow: 0 14px 32px -8px rgba(56, 189, 248, 0.26);
+      --card-shadow: 0 8px 26px -6px rgba(2, 6, 23, 0.55);
+      --pill-active-bg: linear-gradient(135deg, #38bdf8, #818cf8);
+      --pill-active-text: #08101e;
+      --danger: #fb7185;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      --font-display: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --card-radius: 18px;
+    }
+
+    [data-theme="editorial"] {
+      --bg-page: #f5f2eb;
+      --bg-nav: rgba(245, 242, 235, 0.92);
+      --bg-card: #ffffff;
+      --bg-card-hover: #fffdf9;
+      --bg-elevated: #ffffff;
+      --bg-input: #ebe6dc;
+      --bg-code: #f1ede4;
+      --text-primary: #1c1917;
+      --text-secondary: #57534e;
+      --text-muted: #78716c;
+      --border-subtle: rgba(28, 25, 23, 0.12);
+      --border-hover: rgba(194, 65, 12, 0.48);
+      --accent-primary: #c2410c;
+      --accent-secondary: #0f766e;
+      --accent-glow: 0 18px 34px -12px rgba(28, 25, 23, 0.14);
+      --card-shadow: 0 4px 18px -4px rgba(28, 25, 23, 0.08);
+      --pill-active-bg: #1c1917;
+      --pill-active-text: #faf8f5;
+      --danger: #e11d48;
+      --success: #059669;
+      --warning: #d97706;
+      --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      --font-display: Georgia, "Noto Serif TC", "Songti TC", serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --card-radius: 14px;
+    }
+
+    [data-theme="cyber"] {
+      --bg-page: #050608;
+      --bg-nav: rgba(5, 6, 8, 0.92);
+      --bg-card: rgba(11, 14, 20, 0.95);
+      --bg-card-hover: rgba(16, 22, 32, 0.98);
+      --bg-elevated: #0b0e14;
+      --bg-input: rgba(16, 24, 34, 0.92);
+      --bg-code: #020305;
+      --text-primary: #e6fffb;
+      --text-secondary: #7dd3fc;
+      --text-muted: #4b6584;
+      --border-subtle: rgba(0, 240, 255, 0.28);
+      --border-hover: rgba(255, 0, 127, 0.85);
+      --accent-primary: #00f0ff;
+      --accent-secondary: #ff007f;
+      --accent-glow: 0 0 24px -4px rgba(0, 240, 255, 0.35), 0 0 12px -4px rgba(255, 0, 127, 0.25);
+      --card-shadow: 0 0 0 1px rgba(0, 240, 255, 0.14);
+      --pill-active-bg: linear-gradient(90deg, #00f0ff, #ff007f);
+      --pill-active-text: #050608;
+      --danger: #ff3b7f;
+      --success: #00f5a0;
+      --warning: #facc15;
+      --font-body: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "PingFang TC", monospace;
+      --font-display: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "PingFang TC", monospace;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --card-radius: 6px;
+    }
+
+    /* =====================================================================
+       2. 基礎排版與背景氛圍層
+       ===================================================================== */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      line-height: 1.5;
+      transition: background-color 0.35s ease, color 0.35s ease;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    [data-theme="aurora"] body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 15% 12%, rgba(56, 189, 248, 0.14), transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(167, 139, 250, 0.13), transparent 42%),
+        radial-gradient(circle at 50% 88%, rgba(45, 212, 191, 0.08), transparent 45%);
+    }
+
+    [data-theme="cyber"] body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        linear-gradient(rgba(0, 240, 255, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 255, 0.06) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+
+    [data-theme="editorial"] body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image: radial-gradient(rgba(28, 25, 23, 0.045) 1px, transparent 0);
+      background-size: 20px 20px;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .display-title { font-family: var(--font-display); }
+    .mono-text { font-family: var(--font-mono); }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    /* =====================================================================
+       3. 頂部黏性導覽列與工具列
+       ===================================================================== */
+    .glass-nav {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      width: 100%;
+      background: var(--bg-nav);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border-subtle);
+      transition: background 0.35s ease, border-color 0.35s ease;
+    }
+
+    .nav-container {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .nav-row-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--pill-active-bg);
+      color: var(--pill-active-text);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+    }
+
+    .brand-subtitle {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      opacity: 0.72;
+      margin-top: 1px;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 200px;
+      max-width: 440px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      opacity: 0.55;
+      pointer-events: none;
+    }
+
+    .input-surface {
+      width: 100%;
+      background: var(--bg-input);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-size: 13px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .search-wrap .input-surface {
+      padding-left: 38px;
+      padding-right: 34px;
+    }
+
+    .input-surface:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
+    }
+
+    .clear-search-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      padding: 4px;
+      opacity: 0.6;
+      display: none;
+    }
+    .clear-search-btn.visible { display: flex; }
+    .clear-search-btn:hover { opacity: 1; }
+
+    .nav-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .segmented-group {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px;
+      border-radius: 12px;
+      gap: 2px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .theme-btn {
+      padding: 5px 10px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--text-secondary);
+      transition: all 0.2s ease;
+    }
+
+    .theme-btn.active {
+      background: var(--pill-active-bg);
+      color: var(--pill-active-text);
+      font-weight: 600;
+    }
+
+    .pill-btn {
+      background: var(--bg-input);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .pill-btn:hover {
+      color: var(--text-primary);
+      border-color: var(--border-hover);
+    }
+
+    .pill-btn.active {
+      background: var(--pill-active-bg);
+      color: var(--pill-active-text);
+      border-color: transparent;
+      font-weight: 600;
+    }
+
+    .icon-btn {
+      background: var(--bg-input);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 11px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s ease;
+    }
+
+    .icon-btn:hover {
+      color: var(--text-primary);
+      border-color: var(--border-hover);
+    }
+
+    .primary-btn {
+      background: var(--pill-active-bg);
+      color: var(--pill-active-text);
+      border-radius: 11px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    .primary-btn:hover { opacity: 0.94; }
+    .primary-btn:active { transform: scale(0.96); }
+
+    /* 次列工具列 */
+    .nav-row-sub {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 2px;
+    }
+
+    .category-bar {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 2px 0;
+      max-width: 100%;
+      scrollbar-width: none;
+    }
+    .category-bar::-webkit-scrollbar { display: none; }
+
+    .add-tag-btn {
+      border-style: dashed;
+      border-color: var(--border-hover);
+      color: var(--accent-primary);
+    }
+
+    .toolbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 8px var(--success);
+      display: none;
+    }
+    .status-dot.bound { display: inline-block; }
+
+    .density-group {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px;
+      border-radius: 999px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .density-btn {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      transition: all 0.2s ease;
+    }
+
+    .density-btn.active {
+      background: var(--pill-active-bg);
+      color: var(--pill-active-text);
+      font-weight: 600;
+    }
+
+    /* =====================================================================
+       4. 主內容區與瀑布流卡片
+       ===================================================================== */
+    .main-content {
+      flex: 1;
+      max-width: 1480px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 22px 20px 36px;
+    }
+
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 18px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .status-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-indicator {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-primary);
+    }
+
+    .masonry-grid {
+      display: flex;
+      align-items: flex-start;
+      width: 100%;
+    }
+    .masonry-grid.gap-compact { gap: 14px; }
+    .masonry-grid.gap-auto { gap: 20px; }
+    .masonry-grid.gap-relaxed { gap: 28px; }
+
+    .masonry-col {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .masonry-grid.gap-compact .masonry-col { gap: 14px; }
+    .masonry-grid.gap-auto .masonry-col { gap: 20px; }
+    .masonry-grid.gap-relaxed .masonry-col { gap: 28px; }
+
+    .vibe-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--card-radius);
+      box-shadow: var(--card-shadow);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.3s ease, background-color 0.25s ease;
+      animation: cardFadeIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .vibe-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--border-hover);
+      background: var(--bg-card-hover);
+      box-shadow: var(--accent-glow);
+    }
+
+    .cover-art {
+      width: 100%;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .cover-art svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .vibe-card:hover .cover-art svg {
+      transform: scale(1.06);
+    }
+
+    .card-body {
+      padding: 18px 20px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card-title-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .card-desc {
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text-secondary);
+    }
+
+    .quote-mark {
+      font-size: 32px;
+      line-height: 1;
+      opacity: 0.4;
+      color: var(--accent-primary);
+    }
+
+    .quote-text {
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.65;
+    }
+
+    .quote-author {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .code-badge {
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--bg-input);
+      color: var(--accent-primary);
+      flex-shrink: 0;
+    }
+
+    .code-surface {
+      background: var(--bg-code);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 11px;
+      line-height: 1.55;
+      color: var(--accent-primary);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .code-surface::-webkit-scrollbar { display: none; }
+
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      padding-top: 4px;
+    }
+
+    .swatch-chip {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px;
+      border-radius: 11px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      text-align: left;
+      transition: transform 0.15s ease, border-color 0.2s ease;
+    }
+
+    .swatch-chip:hover {
+      transform: scale(1.02);
+      border-color: var(--border-hover);
+    }
+
+    .swatch-color {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .swatch-info { min-width: 0; flex: 1; }
+    .swatch-hex { font-size: 12px; font-weight: 600; }
+    .swatch-label { font-size: 11px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .card-footer-wrap {
+      padding: 4px 20px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag-chip {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--bg-input);
+      color: var(--text-secondary);
+    }
+
+    .card-meta-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .card-cat-badge {
+      font-size: 11px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--bg-input);
+      color: var(--text-secondary);
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .card-act-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 7px;
+      border-radius: 8px;
+      color: var(--text-muted);
+      transition: background 0.15s, color 0.15s;
+    }
+    .card-act-btn:hover { background: rgba(128, 128, 128, 0.12); }
+    .card-act-btn.liked { color: #fb7185; }
+    .card-act-btn.bookmarked { color: #fbbf24; }
+
+    @keyframes cardFadeIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes heartPop {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.38); }
+      75% { transform: scale(0.92); }
+      100% { transform: scale(1); }
+    }
+    .heart-pop { animation: heartPop 0.36s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    .empty-state {
+      display: none;
+      text-align: center;
+      padding: 72px 20px;
+    }
+    .empty-state.visible { display: block; }
+
+    .app-footer {
+      max-width: 1480px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    /* =====================================================================
+       5. 通用 Modal 彈窗系統與管理面板
+       ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(0, 0, 0, 0.68);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--card-radius);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      animation: modalIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .modal-panel.wide { max-width: 680px; }
+    .modal-panel.compact { max-width: 440px; }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.95) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-header {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 15px 20px;
+      background: var(--bg-nav);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .modal-title { font-size: 15px; font-weight: 700; }
+
+    .modal-close {
+      padding: 5px;
+      border-radius: 8px;
+      opacity: 0.7;
+      display: flex;
+    }
+    .modal-close:hover { opacity: 1; background: rgba(128, 128, 128, 0.14); }
+
+    .modal-body {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-label { font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    .cover-picker-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .cover-pick-btn {
+      border-radius: 10px;
+      overflow: hidden;
+      border: 2px solid transparent;
+      aspect-ratio: 4/3;
+      opacity: 0.7;
+      transition: transform 0.15s, opacity 0.15s, border-color 0.15s;
+    }
+    .cover-pick-btn:hover { opacity: 1; }
+    .cover-pick-btn.active {
+      opacity: 1;
+      border-color: var(--accent-primary);
+      transform: scale(1.04);
+    }
+
+    .info-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 13px 15px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .info-row strong { color: var(--text-primary); }
+
+    .btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .danger-btn {
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--danger);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      background: rgba(244, 63, 94, 0.08);
+      transition: background 0.15s;
+    }
+    .danger-btn:hover { background: rgba(244, 63, 94, 0.16); }
+
+    .tag-manage-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .tag-manage-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      font-size: 13px;
+    }
+
+    .tag-manage-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .tag-count-badge {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .modal-cat-select {
+      background: var(--bg-input);
+      color: var(--accent-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .modal-cat-select:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+    }
+
+    .section-divider {
+      border: 0;
+      border-top: 1px solid var(--border-subtle);
+      margin: 4px 0;
+    }
+
+    .notice-hero {
+      text-align: center;
+      padding: 14px 8px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .notice-headline {
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.45;
+      color: var(--text-primary);
+    }
+    .notice-sub {
+      font-size: 13px;
+      line-height: 1.65;
+      color: var(--text-secondary);
+      max-width: 390px;
+    }
+    .checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast-item {
+      pointer-events: auto;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border-hover);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all 0.25s ease;
+    }
+    .toast-item.show { opacity: 1; transform: translateY(0); }
+
+    /* =====================================================================
+       6. 響應式斷點微調
+       ===================================================================== */
+    @media (max-width: 768px) {
+      .nav-container { padding: 10px 14px; }
+      .main-content { padding: 16px 14px 28px; }
+      .search-wrap { order: 3; max-width: 100%; min-width: 100%; }
+      .theme-label { display: none; }
+      .btn-grid { grid-template-columns: 1fr; }
+      .form-row-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- =================================================================
+         頂部導覽列
+         ================================================================= -->
+    <header class="glass-nav">
+      <div class="nav-container">
+        <!-- 第一排：品牌 + 搜尋 + 主題切換 + 說明/設置/新增卡片 -->
+        <div class="nav-row-top">
+          <div class="brand">
+            <div class="brand-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2l2.6 6.4L21 11l-6.4 2.6L12 20l-2.6-6.4L3 11l6.4-2.6L12 2z" />
+              </svg>
+            </div>
+            <div>
+              <h1 id="siteTitle" class="display-title brand-title">星光靈感牆</h1>
+              <p id="siteSubtitle" class="mono-text brand-subtitle">MASONRY VIBE LAB</p>
+            </div>
+          </div>
+
+          <div class="search-wrap">
+            <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8" /><path d="M21 21l-4.35-4.35" />
+            </svg>
+            <input id="searchInput" type="text" class="input-surface" placeholder="搜尋靈感標題、標籤、程式碼或色票..." />
+            <button id="clearSearchBtn" class="clear-search-btn" type="button" title="清除搜尋" aria-label="清除搜尋">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+
+          <div class="nav-actions">
+            <div class="segmented-group" role="group" aria-label="主題切換">
+              <button type="button" data-theme-btn="aurora" class="theme-btn" title="極光暗夜">🌌<span class="theme-label">極光</span></button>
+              <button type="button" data-theme-btn="editorial" class="theme-btn" title="晨光畫報">📰<span class="theme-label">畫報</span></button>
+              <button type="button" data-theme-btn="cyber" class="theme-btn" title="賽博終端">⚡<span class="theme-label">賽博</span></button>
+            </div>
+
+            <button id="openNoticeBtn" type="button" class="icon-btn" title="專案說明與原始碼下載">
+              <span>ℹ</span><span class="theme-label">說明</span>
+            </button>
+
+            <button id="openSettingsBtn" type="button" class="icon-btn" title="頁面設置與標籤管理">
+              <span>⚙</span><span class="theme-label">設置</span>
+            </button>
+
+            <button id="openCreateBtn" type="button" class="primary-btn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+              <span>新增卡片</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 第二排：分類膠囊(+新增標籤) + [本機存檔] [收藏] [密度切換] -->
+        <div class="nav-row-sub">
+          <div id="categoryBar" class="category-bar"></div>
+
+          <div class="toolbar-right">
+            <!-- 位於「收藏」按鍵緊鄰左側的「本機存檔」按鈕 -->
+            <button id="openStorageBtn" type="button" class="pill-btn" title="管理本機保存位置與 JSON 備份">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+              </svg>
+              <span id="storageBtnLabel">本機存檔</span>
+              <span id="storageBoundDot" class="status-dot" title="已綁定本機檔案"></span>
+            </button>
+
+            <button id="bookmarkFilterBtn" type="button" class="pill-btn" title="只顯示已收藏卡片">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+              </svg>
+              <span>收藏</span>
+              <span id="bookmarkCount" class="mono-text">0</span>
+            </button>
+
+            <div class="density-group" role="group" aria-label="瀑布流密度">
+              <button type="button" data-density="auto" class="density-btn">自動</button>
+              <button type="button" data-density="compact" class="density-btn">緊湊</button>
+              <button type="button" data-density="relaxed" class="density-btn">寬鬆</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- =================================================================
+         主內容區
+         ================================================================= -->
+    <main class="main-content">
+      <div class="status-bar">
+        <div class="status-left">
+          <span class="status-indicator"></span>
+          <span id="statusSummary">顯示 14 張靈感卡片</span>
+        </div>
+        <div id="layoutIndicator" class="mono-text">4 欄瀑布流 · 自動模式</div>
+      </div>
+
+      <div id="masonryGrid" class="masonry-grid gap-auto"></div>
+
+      <div id="emptyState" class="empty-state">
+        <div style="font-size: 36px; margin-bottom: 10px;">✨</div>
+        <h3 class="display-title" style="font-size: 18px; margin-bottom: 6px;">找不到符合條件的靈感卡片</h3>
+        <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 18px;">試著換個關鍵字、切換分類，或直接新增一張屬於你的靈感卡片吧。</p>
+        <button id="resetFiltersBtn" type="button" class="pill-btn">重設所有篩選</button>
+      </div>
+    </main>
+
+    <footer class="app-footer">
+      <span id="footerBrand">星光靈感牆 · MASONRY VIBE LAB</span> — 單檔零依賴純前端響應式瀑布流 · 本機資料自動儲存於 <span class="mono-text">localStorage</span>
+    </footer>
+  </div>
+
+  <!-- ===================================================================
+       Modal 1: 燈箱詳情 (含重新分類下拉選單)
+       =================================================================== -->
+  <div id="detailModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-panel wide">
+      <div class="modal-header">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <select id="modalCategorySelect" class="modal-cat-select" title="點擊可重新指派卡片分類" aria-label="重新指派卡片分類"></select>
+          <span id="modalTypeBadge" class="mono-text" style="font-size:11px; opacity:0.65;"></span>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="detailModal" aria-label="關閉">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+      <div class="modal-footer">
+        <div style="display:flex; gap:8px;">
+          <button id="modalLikeBtn" type="button" class="pill-btn"></button>
+          <button id="modalBookmarkBtn" type="button" class="pill-btn"></button>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button id="modalDeleteBtn" type="button" class="danger-btn">刪除此卡片</button>
+          <button id="modalCopyBtn" type="button" class="primary-btn" style="padding:7px 14px; font-size:12px;">複製內文</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       Modal 2: 新增靈感卡片
+       =================================================================== -->
+  <div id="createModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 class="display-title modal-title">＋ 新增靈感卡片</h2>
+        <button type="button" class="modal-close" data-close-modal="createModal" aria-label="關閉">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="createForm" class="modal-body">
+        <div class="form-group">
+          <label class="form-label" for="inputTitle">卡片標題</label>
+          <input id="inputTitle" type="text" required maxlength="60" placeholder="例如：極簡卡片排版筆記" class="input-surface" />
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="inputCategory">分類標籤</label>
+            <select id="inputCategory" class="input-surface"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="inputType">卡片樣式</label>
+            <select id="inputType" class="input-surface">
+              <option value="visual">🎨 視覺封面卡</option>
+              <option value="quote">✍️ 質感金句卡</option>
+              <option value="code">💻 程式碼筆記卡</option>
+            </select>
+          </div>
+        </div>
+        <div id="coverPickerGroup" class="form-group">
+          <span class="form-label">選擇內建 SVG 封面</span>
+          <div id="coverOptions" class="cover-picker-grid"></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="inputContent">靈感內容 / 程式碼片段</label>
+          <textarea id="inputContent" rows="4" required placeholder="寫下你的靈感、摘要或程式碼..." class="input-surface" style="resize:vertical;"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="inputTags">關鍵字標籤（以空白或逗號分隔）</label>
+          <input id="inputTags" type="text" placeholder="例如：UI, 設計系統, 動畫" class="input-surface" />
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; padding-top:4px;">
+          <button type="button" class="pill-btn" data-close-modal="createModal">取消</button>
+          <button type="submit" class="primary-btn">新增到瀑布流</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       Modal 3: 新增分類標籤
+       =================================================================== -->
+  <div id="tagModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-panel compact">
+      <div class="modal-header">
+        <h2 class="display-title modal-title">＋ 新增分類標籤</h2>
+        <button type="button" class="modal-close" data-close-modal="tagModal" aria-label="關閉">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="tagForm" class="modal-body">
+        <div class="form-group">
+          <label class="form-label" for="newTagInput">新標籤名稱</label>
+          <input id="newTagInput" type="text" required maxlength="16" placeholder="例如：專案靈感、閱讀摘錄" class="input-surface" />
+        </div>
+        <p style="font-size:12px; color:var(--text-muted);">新增後會立即出現在頂部分類列與新增卡片的分類選單中。</p>
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" class="pill-btn" data-close-modal="tagModal">取消</button>
+          <button type="submit" class="primary-btn">確認新增</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       Modal 4: 本機存檔位置與 JSON 備份管理
+       =================================================================== -->
+  <div id="storageModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 class="display-title modal-title">📁 本機存檔位置與備份</h2>
+        <button type="button" class="modal-close" data-close-modal="storageModal" aria-label="關閉">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="info-box">
+          <div class="info-row"><span>目前本機儲存引擎</span><strong class="mono-text">window.localStorage</strong></div>
+          <div class="info-row"><span>已綁定本機檔案</span><strong id="statBoundFile" class="mono-text">尚未綁定</strong></div>
+          <div class="info-row"><span>目前靈感卡片總數</span><strong id="statCardCount" class="mono-text">14 張</strong></div>
+          <div class="info-row"><span>本機資料佔用容量</span><strong id="statStorageSize" class="mono-text">0.00 KB</strong></div>
+        </div>
+
+        <div class="btn-grid">
+          <button id="fsSaveBtn" type="button" class="primary-btn" style="justify-content:center;">💾 指定本機檔案儲存</button>
+          <button id="fsOpenBtn" type="button" class="icon-btn" style="justify-content:center;">📂 從本機檔案載入</button>
+          <button id="exportJsonBtn" type="button" class="icon-btn" style="justify-content:center;">⬇ 匯出 JSON 備份</button>
+          <button id="importJsonBtn" type="button" class="icon-btn" style="justify-content:center;">⬆ 匯入 JSON 還原</button>
+        </div>
+        <input id="importFileInput" type="file" accept=".json,application/json" style="display:none;" />
+
+        <p style="font-size:11px; color:var(--text-muted); line-height:1.55;">
+          提示：支援 File System Access API 的瀏覽器（如 Chrome / Edge）可直接綁定本機 `.json` 檔案；其他瀏覽器或行動裝置可使用「匯出／匯入 JSON」隨時備份與跨裝置還原。
+        </p>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; padding-top:8px; border-top:1px solid var(--border-subtle);">
+          <button id="restoreDefaultBtn" type="button" class="danger-btn">恢復預設範例資料</button>
+          <button type="button" class="pill-btn" data-close-modal="storageModal">完成</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       Modal 5: 頁面設置 (外觀設置 + 標籤管理)
+       =================================================================== -->
+  <div id="settingsModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 class="display-title modal-title">⚙ 頁面設置與標籤管理</h2>
+        <button type="button" class="modal-close" data-close-modal="settingsModal" aria-label="關閉">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form id="settingsForm" style="display:flex; flex-direction:column; gap:12px;">
+          <div style="font-size:13px; font-weight:700; color:var(--accent-primary);">頁面外觀設置</div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="settingSiteTitle">網頁名稱</label>
+              <input id="settingSiteTitle" type="text" required maxlength="30" placeholder="星光靈感牆" class="input-surface" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="settingSiteSubtitle">下方標語</label>
+              <input id="settingSiteSubtitle" type="text" required maxlength="40" placeholder="MASONRY VIBE LAB" class="input-surface" />
+            </div>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <button id="resetSettingsBtn" type="button" class="pill-btn">恢復預設名稱</button>
+            <button type="submit" class="primary-btn" style="padding:7px 14px; font-size:12px;">儲存外觀設置</button>
+          </div>
+        </form>
+
+        <hr class="section-divider" />
+
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <span style="font-size:13px; font-weight:700; color:var(--accent-primary);">標籤管理（防手滑安全刪除）</span>
+            <button id="settingsAddTagBtn" type="button" class="pill-btn add-tag-btn" style="padding:4px 10px;">＋ 新增標籤</button>
+          </div>
+          <p style="font-size:11px; color:var(--text-muted); line-height:1.5;">
+            所有預設與自訂標籤皆可刪除；刪除後原持有該標籤的卡片將完整保留並自動歸入「未分類」。
+          </p>
+          <div id="tagManageList" class="tag-manage-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       Modal 6: 開源說明與修改提示彈窗
+       =================================================================== -->
+  <div id="noticeModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-panel compact">
+      <div class="modal-header">
+        <h2 class="display-title modal-title">ℹ 關於此專案</h2>
+        <button type="button" class="modal-close" data-close-modal="noticeModal" aria-label="關閉">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="notice-hero">
+          <div class="brand-icon" style="width:48px; height:48px; border-radius:14px;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2l2.6 6.4L21 11l-6.4 2.6L12 20l-2.6-6.4L3 11l6.4-2.6L12 2z" />
+            </svg>
+          </div>
+          <h3 class="display-title notice-headline">如有任何其他需求請自行下載後修改</h3>
+          <p class="notice-sub">
+            這是一個單檔、零外部依賴的純前端開源瀑布流工具，所有程式碼與樣式皆整合於單一 HTML 檔案中，歡迎自由下載、Fork 或依個人需求客製化。
+          </p>
+        </div>
+
+        <button id="downloadHtmlBtn" type="button" class="icon-btn" style="width:100%; justify-content:center; padding:10px;">
+          ⬇ 下載本頁 HTML 原始碼 (index.html)
+        </button>
+
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding-top:6px; border-top:1px solid var(--border-subtle);">
+          <label class="checkbox-label">
+            <input id="dontShowNoticeCheck" type="checkbox" />
+            <span>下次開啟不再自動顯示</span>
+          </label>
+          <button id="closeNoticeConfirmBtn" type="button" class="primary-btn">我知道了</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       Modal 7: 刪除標籤防手滑確認彈窗
+       =================================================================== -->
+  <div id="deleteTagModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-panel compact">
+      <div class="modal-header">
+        <h2 class="display-title modal-title" style="color:var(--danger);">⚠ 確認刪除標籤</h2>
+        <button type="button" class="modal-close" data-close-modal="deleteTagModal" aria-label="關閉">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p id="deleteTagMessage" style="font-size:13px; line-height:1.65; color:var(--text-primary);"></p>
+        <div style="display:flex; justify-content:flex-end; gap:8px; padding-top:4px;">
+          <button type="button" class="pill-btn" data-close-modal="deleteTagModal">取消</button>
+          <button id="confirmDeleteTagBtn" type="button" class="danger-btn">確認刪除標籤</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 容器 -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* =====================================================================
+         1. 內建高品質 SVG 藝術封面庫 (100% 向量零外部依賴)
+         ===================================================================== */
+      const SVG_COVERS = {
+        auroraWave: {
+          name: "極光波形",
+          aspect: "16/10",
+          svg: `<svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="g_aw1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="50%" stop-color="#1e1b4b"/><stop offset="100%" stop-color="#042f2e"/></linearGradient>
+              <linearGradient id="g_aw2" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#38bdf8" stop-opacity="0.85"/><stop offset="50%" stop-color="#a78bfa" stop-opacity="0.75"/><stop offset="100%" stop-color="#2dd4bf" stop-opacity="0.85"/></linearGradient>
+            </defs>
+            <rect width="400" height="250" fill="url(#g_aw1)"/>
+            <circle cx="80" cy="60" r="90" fill="#38bdf8" opacity="0.16"/>
+            <circle cx="330" cy="190" r="110" fill="#a78bfa" opacity="0.18"/>
+            <path d="M0 170 Q 100 80, 200 140 T 400 110 L 400 250 L 0 250 Z" fill="url(#g_aw2)" opacity="0.35"/>
+            <path d="M0 195 Q 110 120, 220 175 T 400 155" fill="none" stroke="url(#g_aw2)" stroke-width="3"/>
+            <path d="M0 150 Q 90 95, 195 145 T 400 95" fill="none" stroke="#e0f2fe" stroke-width="1.2" opacity="0.6"/>
+            <g fill="#fff" opacity="0.75"><circle cx="52" cy="44" r="1.5"/><circle cx="145" cy="30" r="1"/><circle cx="290" cy="48" r="2"/><circle cx="355" cy="35" r="1.2"/><circle cx="230" cy="70" r="1.2"/></g>
+          </svg>`
+        },
+        starTrails: {
+          name: "星軌同心",
+          aspect: "4/5",
+          svg: `<svg viewBox="0 0 320 400" xmlns="http://www.w3.org/2000/svg">
+            <defs><radialGradient id="g_st" cx="50%" cy="42%" r="65%"><stop offset="0%" stop-color="#1e293b"/><stop offset="60%" stop-color="#0f172a"/><stop offset="100%" stop-color="#020617"/></radialGradient></defs>
+            <rect width="320" height="400" fill="url(#g_st)"/>
+            <g fill="none" stroke-linecap="round" transform="translate(160,175)">
+              <circle r="28" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="40 16" opacity="0.9"/>
+              <circle r="52" stroke="#818cf8" stroke-width="1.5" stroke-dasharray="85 28" opacity="0.75"/>
+              <circle r="78" stroke="#c084fc" stroke-width="1.8" stroke-dasharray="140 45" opacity="0.65"/>
+              <circle r="106" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="190 60" opacity="0.5"/>
+              <circle r="136" stroke="#2dd4bf" stroke-width="1.4" stroke-dasharray="230 90" opacity="0.4"/>
+              <circle r="168" stroke="#e2e8f0" stroke-width="0.9" stroke-dasharray="120 110" opacity="0.28"/>
+              <circle r="5" fill="#f8fafc"/>
+            </g>
+            <path d="M0 335 L 70 295 L 135 322 L 210 275 L 280 310 L 320 292 L 320 400 L 0 400 Z" fill="#020617" opacity="0.92"/>
+          </svg>`
+        },
+        bauhausGeo: {
+          name: "包浩斯幾何",
+          aspect: "4/3",
+          svg: `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+            <rect width="400" height="300" fill="#f4efe6"/>
+            <rect x="0" y="0" width="200" height="150" fill="#1c1917"/>
+            <circle cx="100" cy="75" r="52" fill="#e11d48"/>
+            <path d="M200 0 L400 0 L400 150 L200 150 Z" fill="#f59e0b"/>
+            <path d="M200 150 A100 100 0 0 1 300 50 L300 150 Z" fill="#0f766e"/>
+            <rect x="0" y="150" width="140" height="150" fill="#2563eb"/>
+            <circle cx="140" cy="225" r="65" fill="#f4efe6"/>
+            <circle cx="140" cy="225" r="24" fill="#1c1917"/>
+            <g stroke="#1c1917" stroke-width="3"><line x1="230" y1="190" x2="365" y2="190"/><line x1="230" y1="215" x2="365" y2="215"/><line x1="230" y1="240" x2="365" y2="240"/><line x1="230" y1="265" x2="320" y2="265"/></g>
+          </svg>`
+        },
+        cyberOrb: {
+          name: "賽博星環",
+          aspect: "1/1",
+          svg: `<svg viewBox="0 0 360 360" xmlns="http://www.w3.org/2000/svg">
+            <defs><linearGradient id="g_co" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#00f0ff"/><stop offset="100%" stop-color="#ff007f"/></linearGradient></defs>
+            <rect width="360" height="360" fill="#05070c"/>
+            <g stroke="#00f0ff" stroke-opacity="0.14" stroke-width="1"><path d="M0 60 H360 M0 120 H360 M0 180 H360 M0 240 H360 M0 300 H360"/><path d="M60 0 V360 M120 0 V360 M180 0 V360 M240 0 V360 M300 0 V360"/></g>
+            <circle cx="180" cy="180" r="88" fill="none" stroke="url(#g_co)" stroke-width="3"/>
+            <ellipse cx="180" cy="180" rx="145" ry="46" transform="rotate(-24 180 180)" fill="none" stroke="#00f0ff" stroke-width="1.8" stroke-dasharray="10 6"/>
+            <ellipse cx="180" cy="180" rx="145" ry="46" transform="rotate(24 180 180)" fill="none" stroke="#ff007f" stroke-width="1.5" opacity="0.8"/>
+            <polygon points="180,115 236,180 180,245 124,180" fill="url(#g_co)" opacity="0.22" stroke="#fff" stroke-width="1.2"/>
+            <circle cx="180" cy="180" r="14" fill="#00f0ff"/>
+          </svg>`
+        },
+        topoMesh: {
+          name: "等高線拓撲",
+          aspect: "16/11",
+          svg: `<svg viewBox="0 0 400 275" xmlns="http://www.w3.org/2000/svg">
+            <defs><linearGradient id="g_tm" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#064e3b"/><stop offset="100%" stop-color="#0f172a"/></linearGradient></defs>
+            <rect width="400" height="275" fill="url(#g_tm)"/>
+            <g fill="none" stroke="#34d399" stroke-width="1.3">
+              <path d="M-20 220 C 70 150, 140 240, 230 165 C 300 105, 360 155, 420 110" opacity="0.25"/>
+              <path d="M-20 190 C 80 115, 145 205, 235 135 C 305 80, 360 120, 420 75" opacity="0.4"/>
+              <path d="M-20 160 C 90 85, 150 170, 240 105 C 310 55, 360 90, 420 45" opacity="0.6"/>
+              <path d="M-20 130 C 100 55, 155 135, 245 75 C 315 30, 360 60, 420 20" opacity="0.8"/>
+              <path d="M35 275 C 120 200, 200 250, 290 195 C 345 160, 380 185, 420 155" opacity="0.5"/>
+            </g>
+            <circle cx="242" cy="96" r="5" fill="#6ee7b7"/>
+            <circle cx="242" cy="96" r="14" fill="none" stroke="#6ee7b7" stroke-width="1" opacity="0.55"/>
+          </svg>`
+        },
+        sunsetPrism: {
+          name: "暮色稜鏡",
+          aspect: "16/10",
+          svg: `<svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg">
+            <defs><linearGradient id="g_sp1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f97316"/><stop offset="50%" stop-color="#ec4899"/><stop offset="100%" stop-color="#4f46e5"/></linearGradient></defs>
+            <rect width="400" height="250" fill="url(#g_sp1)"/>
+            <polygon points="200,32 325,215 75,215" fill="#ffffff" fill-opacity="0.16" stroke="#ffffff" stroke-opacity="0.65" stroke-width="2"/>
+            <polygon points="200,72 285,200 115,200" fill="#0f172a" fill-opacity="0.22"/>
+            <line x1="0" y1="145" x2="160" y2="128" stroke="#fff" stroke-width="3" opacity="0.85"/>
+            <path d="M240 128 L400 95 L400 175 Z" fill="#fef08a" opacity="0.3"/>
+          </svg>`
+        },
+        orbitalBlue: {
+          name: "藍圖星艦",
+          aspect: "16/9",
+          svg: `<svg viewBox="0 0 400 225" xmlns="http://www.w3.org/2000/svg">
+            <rect width="400" height="225" fill="#0c1930"/>
+            <g stroke="#38bdf8" stroke-opacity="0.15" stroke-width="1"><path d="M0 45 H400 M0 90 H400 M0 135 H400 M0 180 H400"/><path d="M50 0 V225 M100 0 V225 M150 0 V225 M200 0 V225 M250 0 V225 M300 0 V225 M350 0 V225"/></g>
+            <circle cx="200" cy="112" r="76" fill="none" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="6 4"/>
+            <circle cx="200" cy="112" r="46" fill="none" stroke="#7dd3fc" stroke-width="1"/>
+            <line x1="100" y1="112" x2="300" y2="112" stroke="#38bdf8" stroke-width="1" opacity="0.5"/>
+            <line x1="200" y1="22" x2="200" y2="202" stroke="#38bdf8" stroke-width="1" opacity="0.5"/>
+            <rect x="172" y="84" width="56" height="56" rx="8" fill="#38bdf8" fill-opacity="0.18" stroke="#e0f2fe" stroke-width="1.5"/>
+            <circle cx="276" cy="112" r="6" fill="#f472b6"/>
+          </svg>`
+        }
+      };
+
+      const COVER_KEYS = ["auroraWave", "sunsetPrism", "cyberOrb", "bauhausGeo", "topoMesh"];
+
+      /* =====================================================================
+         2. 內建 14 張精選靈感卡片資料
+         ===================================================================== */
+      const DEFAULT_CARDS = [
+        {
+          id: "card-01", type: "visual", category: "視覺設計", cover: "auroraWave",
+          title: "極光波形與毛玻璃層次感",
+          content: "深色介面要顯得通透而不是死黑，關鍵在於背景放入低飽和度的極光色塊，再於前景卡片疊加 14px 以上的 Backdrop Blur 與 1px 半透明亮邊，視覺層次會瞬間立體起來。",
+          tags: ["Glassmorphism", "暗黑模式", "UI"], likes: 42, createdAt: "2 天前"
+        },
+        {
+          id: "card-02", type: "quote", category: "視覺設計",
+          title: "留白的呼吸感",
+          content: "「好的介面不是把所有功能塞進同一平方公分，而是讓視線在每個資訊區塊之間，都有一口喘息的空氣。」",
+          author: "Editorial Grid Note · 01",
+          tags: ["排版", "留白", "極簡"], likes: 31, createdAt: "3 天前"
+        },
+        {
+          id: "card-03", type: "code", category: "工程靈感", lang: "JavaScript",
+          title: "最短欄演算法：真正的瀑布流分配",
+          content: "相較於純 CSS column-count 會讓最新卡片難以維持在左上角，用極簡的最短欄權重分配法，既能保留從左到右的閱讀順序，又能確保響應式縮放零重疊。",
+          code: `function distributeMasonry(items, colCount) {\n  const cols = Array.from({ length: colCount }, () => ({ h: 0, list: [] }));\n  items.forEach(item => {\n    const target = cols.reduce((a, b) => (a.h <= b.h ? a : b));\n    target.list.push(item);\n    target.h += item.weight;\n  });\n  return cols;\n}`,
+          tags: ["Masonry", "演算法", "前端"], likes: 58, createdAt: "1 天前"
+        },
+        {
+          id: "card-04", type: "palette", category: "視覺設計",
+          title: "極光暗夜 · 核心配色票",
+          content: "點擊下方任意色票即可直接複製 HEX 色碼，適合搭配科技感儀表板、AI 工具與夜間閱讀介面。",
+          swatches: [
+            { hex: "#0A0F1C", label: "深邃石墨" },
+            { hex: "#1E293B", label: "夜幕霧藍" },
+            { hex: "#38BDF8", label: "冰川青光" },
+            { hex: "#A78BFA", label: "星雲紫羅蘭" },
+            { hex: "#2DD4BF", label: "極光翠綠" }
+          ],
+          tags: ["配色", "HEX", "設計系統"], likes: 64, createdAt: "4 天前"
+        },
+        {
+          id: "card-05", type: "visual", category: "科幻世界", cover: "starTrails",
+          title: "赤道儀星軌與軌道力學之美",
+          content: "在無光害的夜晚將快門拉長，所有恆星都會繞著天球北極畫出精準的同心圓弧。這也是許多科幻星圖 UI 最迷人的幾何原型。",
+          tags: ["星軌", "天文", "幾何"], likes: 73, createdAt: "5 天前"
+        },
+        {
+          id: "card-06", type: "code", category: "工程靈感", lang: "CSS / JS",
+          title: "CSS 變數零重繪主題切換",
+          content: "把色彩、圓角、字體全部抽成 :root CSS Custom Properties，切換主題時只需改動 html 的 data-theme 屬性，整個頁面即可流暢過渡。",
+          code: `document.documentElement.setAttribute("data-theme", "cyber");\nlocalStorage.setItem("masonry_vibe_theme_v1", "cyber");`,
+          tags: ["CSS變數", "主題系統", "效能"], likes: 49, createdAt: "3 天前"
+        },
+        {
+          id: "card-07", type: "visual", category: "視覺設計", cover: "bauhausGeo",
+          title: "包浩斯色塊與現代畫報排版",
+          content: "暖米色紙張底色搭配純黑襯線字與高飽和紅黃藍原色塊，在資訊過載的螢幕時代反而能帶來罕見的沉靜與高級感。",
+          tags: ["Bauhaus", "畫報風", "排版"], likes: 38, createdAt: "6 天前"
+        },
+        {
+          id: "card-08", type: "quote", category: "日常碎片",
+          title: "午後靈感備忘",
+          content: "「靈感像流星，剛閃過的時候總覺得自己一定記得住，結果倒完一杯水就忘了一半。先寫下來再說。」",
+          author: "午後課後隨筆",
+          tags: ["隨筆", "筆記習慣", "日常"], likes: 27, createdAt: "昨天"
+        },
+        {
+          id: "card-09", type: "visual", category: "科幻世界", cover: "cyberOrb",
+          title: "戴森球星環與高對比終端視界",
+          content: "青藍與洋紅霓虹描邊配上 32px 微弱掃描網格，讓每張卡片都像星際指揮艦上的即時監控模組。",
+          tags: ["Cyberpunk", "霓虹", "科幻UI"], likes: 81, createdAt: "2 天前"
+        },
+        {
+          id: "card-10", type: "palette", category: "視覺設計",
+          title: "晨光畫報 · 溫潤紙感配色",
+          content: "專為長時間閱讀設計的低藍光暖色系，點擊色票可一鍵複製 HEX 色碼。",
+          swatches: [
+            { hex: "#F5F2EB", label: "手工棉紙" },
+            { hex: "#1C1917", label: "濃墨炭黑" },
+            { hex: "#C2410C", label: "赤陶橘紅" },
+            { hex: "#0F766E", label: "松石青綠" }
+          ],
+          tags: ["暖色調", "閱讀友善", "色票"], likes: 45, createdAt: "5 天前"
+        },
+        {
+          id: "card-11", type: "visual", category: "工程靈感", cover: "topoMesh",
+          title: "稀疏向量與等高線拓撲圖",
+          content: "比起存下整張像素點陣圖，只記錄關鍵控制點與貝茲曲線的稀疏向量表示法，不但體積縮小百倍，放大到 8K 螢幕依然銳利無比。",
+          tags: ["SVG", "稀疏向量", "資料視覺化"], likes: 52, createdAt: "3 天前"
+        },
+        {
+          id: "card-12", type: "code", category: "工程靈感", lang: "JavaScript",
+          title: "安全防呆的 localStorage 封裝",
+          content: "在無痕模式或舊版資料格式不相容時，直接 JSON.parse 容易讓整個前端白屏。加上 try/catch 與型別回退就能穩如泰山。",
+          code: `function safeLoad(key, fallback) {\n  try {\n    const raw = localStorage.getItem(key);\n    return raw ? JSON.parse(raw) : fallback;\n  } catch {\n    return fallback;\n  }\n}`,
+          tags: ["容錯", "localStorage", "最佳實踐"], likes: 36, createdAt: "4 天前"
+        },
+        {
+          id: "card-13", type: "visual", category: "日常碎片", cover: "sunsetPrism",
+          title: "暮色稜鏡：光線折射的漸層實驗",
+          content: "從橘紅、洋紅過渡到靛紫的日落光譜，在半透明幾何稜鏡的切割下呈現出迷人的立體折射感。",
+          tags: ["漸層", "光影", "色彩實驗"], likes: 40, createdAt: "1 週前"
+        },
+        {
+          id: "card-14", type: "visual", category: "科幻世界", cover: "orbitalBlue",
+          title: "深空軌道藍圖與模組化思維",
+          content: "無論是設計一座自動化星際工廠，還是建構一個單檔網頁應用，把複雜系統拆成高內聚、低耦合的小模組永遠是最省心的解法。",
+          tags: ["系統架構", "藍圖", "模組化"], likes: 62, createdAt: "2 天前"
+        }
+      ];
+
+      const DEFAULT_CATEGORIES = ["視覺設計", "工程靈感", "科幻世界", "日常碎片"];
+      const UNCATEGORIZED = "未分類";
+      const DEFAULT_SETTINGS = { title: "星光靈感牆", subtitle: "MASONRY VIBE LAB" };
+
+      /* =====================================================================
+         3. 狀態管理與防呆 localStorage 持久化
+         ===================================================================== */
+      const STORAGE_KEYS = {
+        cards: "masonry_vibe_custom_cards_v1",
+        deletedIds: "masonry_vibe_deleted_ids_v1",
+        categories: "masonry_vibe_categories_v2",
+        categoryOverrides: "masonry_vibe_cat_overrides_v1",
+        likes: "masonry_vibe_likes_v1",
+        bookmarks: "masonry_vibe_bookmarks_v1",
+        theme: "masonry_vibe_theme_v1",
+        density: "masonry_vibe_density_v1",
+        settings: "masonry_vibe_settings_v1",
+        hideNotice: "masonry_vibe_hide_notice_v1"
+      };
+
+      const state = {
+        customCards: [],
+        deletedIds: [],
+        categories: [...DEFAULT_CATEGORIES],
+        categoryOverrides: {},
+        likedMap: {},
+        bookmarkedMap: {},
+        settings: { ...DEFAULT_SETTINGS },
+        activeCategory: "全部",
+        searchQuery: "",
+        onlyBookmarked: false,
+        theme: "aurora",
+        density: "auto",
+        selectedCover: "auroraWave",
+        activeModalCardId: null,
+        pendingDeleteTag: null,
+        fileHandle: null,
+        boundFileName: ""
+      };
+
+      function safeLoadJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) return fallback;
+          const parsed = JSON.parse(raw);
+          return parsed !== null && parsed !== undefined ? parsed : fallback;
+        } catch {
+          return fallback;
+        }
+      }
+
+      function safeSaveJSON(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch {}
+      }
+
+      function initState() {
+        const loadedCards = safeLoadJSON(STORAGE_KEYS.cards, []);
+        state.customCards = Array.isArray(loadedCards) ? loadedCards.filter(c => c && typeof c === "object" && c.id) : [];
+
+        const loadedDeleted = safeLoadJSON(STORAGE_KEYS.deletedIds, []);
+        state.deletedIds = Array.isArray(loadedDeleted) ? loadedDeleted : [];
+
+        const savedCats = safeLoadJSON(STORAGE_KEYS.categories, null);
+        if (Array.isArray(savedCats)) {
+          state.categories = savedCats.filter(c => typeof c === "string" && c.trim() && c !== "全部" && c !== UNCATEGORIZED);
+        } else {
+          state.categories = [...DEFAULT_CATEGORIES];
+        }
+
+        const loadedOverrides = safeLoadJSON(STORAGE_KEYS.categoryOverrides, {});
+        state.categoryOverrides = loadedOverrides && typeof loadedOverrides === "object" && !Array.isArray(loadedOverrides) ? loadedOverrides : {};
+
+        const loadedLikes = safeLoadJSON(STORAGE_KEYS.likes, {});
+        state.likedMap = loadedLikes && typeof loadedLikes === "object" && !Array.isArray(loadedLikes) ? loadedLikes : {};
+
+        const loadedBookmarks = safeLoadJSON(STORAGE_KEYS.bookmarks, {});
+        state.bookmarkedMap = loadedBookmarks && typeof loadedBookmarks === "object" && !Array.isArray(loadedBookmarks) ? loadedBookmarks : {};
+
+        const loadedSettings = safeLoadJSON(STORAGE_KEYS.settings, {});
+        state.settings = {
+          title: (loadedSettings && typeof loadedSettings.title === "string" && loadedSettings.title.trim()) ? loadedSettings.title : DEFAULT_SETTINGS.title,
+          subtitle: (loadedSettings && typeof loadedSettings.subtitle === "string" && loadedSettings.subtitle.trim()) ? loadedSettings.subtitle : DEFAULT_SETTINGS.subtitle
+        };
+
+        try {
+          const savedTheme = localStorage.getItem(STORAGE_KEYS.theme);
+          if (savedTheme === "aurora" || savedTheme === "editorial" || savedTheme === "cyber") {
+            state.theme = savedTheme;
+          }
+          const savedDensity = localStorage.getItem(STORAGE_KEYS.density);
+          if (savedDensity === "auto" || savedDensity === "compact" || savedDensity === "relaxed") {
+            state.density = savedDensity;
+          }
+        } catch {}
+      }
+
+      function getAllCards() {
+        const deletedSet = new Set(state.deletedIds);
+        return [...state.customCards, ...DEFAULT_CARDS]
+          .filter(c => !deletedSet.has(c.id))
+          .map(c => state.categoryOverrides[c.id] ? { ...c, category: state.categoryOverrides[c.id] } : c);
+      }
+
+      function hasUncategorizedCards() {
+        return getAllCards().some(c => c.category === UNCATEGORIZED);
+      }
+
+      function getAllCategories() {
+        const list = ["全部", ...state.categories];
+        if (hasUncategorizedCards()) list.push(UNCATEGORIZED);
+        return list;
+      }
+
+      function getLikeCount(card) {
+        const base = typeof card.likes === "number" ? card.likes : 0;
+        return base + (state.likedMap[card.id] ? 1 : 0);
+      }
+
+      function buildExportPayload() {
+        return {
+          version: "2.2",
+          exportedAt: new Date().toISOString(),
+          settings: state.settings,
+          theme: state.theme,
+          density: state.density,
+          categories: state.categories,
+          categoryOverrides: state.categoryOverrides,
+          customCards: state.customCards,
+          deletedIds: state.deletedIds,
+          likedMap: state.likedMap,
+          bookmarkedMap: state.bookmarkedMap
+        };
+      }
+
+      function applyImportedPayload(data) {
+        if (!data || typeof data !== "object") throw new Error("無效的 JSON 格式");
+        if (Array.isArray(data.customCards)) state.customCards = data.customCards;
+        if (Array.isArray(data.deletedIds)) state.deletedIds = data.deletedIds;
+        if (Array.isArray(data.categories)) {
+          state.categories = data.categories.filter(c => typeof c === "string" && c.trim() && c !== "全部" && c !== UNCATEGORIZED);
+        } else if (Array.isArray(data.customCategories)) {
+          state.categories = [...new Set([...DEFAULT_CATEGORIES, ...data.customCategories])];
+        }
+        if (data.categoryOverrides && typeof data.categoryOverrides === "object") state.categoryOverrides = data.categoryOverrides;
+        if (data.likedMap && typeof data.likedMap === "object") state.likedMap = data.likedMap;
+        if (data.bookmarkedMap && typeof data.bookmarkedMap === "object") state.bookmarkedMap = data.bookmarkedMap;
+        if (data.settings && typeof data.settings === "object") {
+          state.settings = {
+            title: data.settings.title || DEFAULT_SETTINGS.title,
+            subtitle: data.settings.subtitle || DEFAULT_SETTINGS.subtitle
+          };
+        }
+        if (data.theme === "aurora" || data.theme === "editorial" || data.theme === "cyber") state.theme = data.theme;
+        if (data.density === "auto" || data.density === "compact" || data.density === "relaxed") state.density = data.density;
+
+        safeSaveJSON(STORAGE_KEYS.cards, state.customCards);
+        safeSaveJSON(STORAGE_KEYS.deletedIds, state.deletedIds);
+        safeSaveJSON(STORAGE_KEYS.categories, state.categories);
+        safeSaveJSON(STORAGE_KEYS.categoryOverrides, state.categoryOverrides);
+        safeSaveJSON(STORAGE_KEYS.likes, state.likedMap);
+        safeSaveJSON(STORAGE_KEYS.bookmarks, state.bookmarkedMap);
+        safeSaveJSON(STORAGE_KEYS.settings, state.settings);
+
+        if (!getAllCategories().includes(state.activeCategory)) state.activeCategory = "全部";
+        applySettings();
+        applyTheme(state.theme);
+        applyDensity(state.density);
+        renderCategoryBar();
+        syncCategoryDropdown();
+        renderTagManager();
+        updateBookmarkBadge();
+        renderMasonry();
+      }
+
+      /* =====================================================================
+         4. 工具函式：Toast、複製、XSS 轉義、Modal 開關
+         ===================================================================== */
+      function $(id) { return document.getElementById(id); }
+
+      function escapeHTML(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      }
+
+      function showToast(message) {
+        const container = $("toastContainer");
+        if (!container) return;
+        const toast = document.createElement("div");
+        toast.className = "toast-item";
+        toast.textContent = message;
+        container.appendChild(toast);
+        requestAnimationFrame(() => toast.classList.add("show"));
+        setTimeout(() => {
+          toast.classList.remove("show");
+          setTimeout(() => toast.remove(), 260);
+        }, 2200);
+      }
+
+      function copyText(text, successMsg = "已複製到剪貼簿") {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          const ok = document.execCommand("copy");
+          document.body.removeChild(ta);
+          if (ok) { showToast(successMsg); return; }
+        } catch {}
+        showToast("複製失敗，請手動選取");
+      }
+
+      function openModal(id) {
+        const el = $(id);
+        if (!el) return;
+        el.classList.add("open");
+        el.setAttribute("aria-hidden", "false");
+      }
+
+      function closeModal(id) {
+        const el = $(id);
+        if (!el) return;
+        el.classList.remove("open");
+        el.setAttribute("aria-hidden", "true");
+        if (id === "detailModal") state.activeModalCardId = null;
+      }
+
+      function closeAllModals() {
+        document.querySelectorAll(".modal-backdrop.open").forEach(el => closeModal(el.id));
+      }
+
+      /* =====================================================================
+         5. 響應式最短欄瀑布流渲染
+         ===================================================================== */
+      function computeColumnCount() {
+        const w = window.innerWidth;
+        const base = w < 640 ? 1 : w < 960 ? 2 : w < 1280 ? 3 : 4;
+        if (state.density === "compact") return Math.min(5, base + (w >= 640 ? 1 : 0));
+        if (state.density === "relaxed") return Math.max(1, base - (w >= 960 ? 1 : 0));
+        return base;
+      }
+
+      function estimateCardWeight(card) {
+        let weight = 120 + Math.min(180, (card.content || "").length * 1.1);
+        if (card.type === "visual") {
+          const aspect = (SVG_COVERS[card.cover] && SVG_COVERS[card.cover].aspect) || "16/10";
+          weight += aspect === "4/5" ? 290 : aspect === "1/1" ? 240 : 185;
+        } else if (card.type === "code") weight += 165;
+        else if (card.type === "palette") weight += 140;
+        else if (card.type === "quote") weight += 90;
+        return weight;
+      }
+
+      function getFilteredCards() {
+        const q = state.searchQuery.trim().toLowerCase();
+        return getAllCards().filter(card => {
+          if (state.activeCategory !== "全部" && card.category !== state.activeCategory) return false;
+          if (state.onlyBookmarked && !state.bookmarkedMap[card.id]) return false;
+          if (!q) return true;
+          const haystack = [
+            card.title, card.content, card.category, card.code || "",
+            ...(Array.isArray(card.tags) ? card.tags : []),
+            ...(Array.isArray(card.swatches) ? card.swatches.map(s => s.hex + " " + s.label) : [])
+          ].join(" ").toLowerCase();
+          return haystack.includes(q);
+        });
+      }
+
+      function buildCardHTML(card, index) {
+        const isLiked = !!state.likedMap[card.id];
+        const isBookmarked = !!state.bookmarkedMap[card.id];
+        const likeCount = getLikeCount(card);
+        const delay = Math.min(index * 36, 320);
+
+        let mediaSection = "";
+        if (card.type === "visual") {
+          const art = SVG_COVERS[card.cover] || SVG_COVERS.auroraWave;
+          mediaSection = `<div class="cover-art" style="aspect-ratio:${art.aspect};">${art.svg}</div>`;
+        }
+
+        let bodySection = "";
+        if (card.type === "quote") {
+          bodySection = `
+            <div class="card-body">
+              <div class="quote-mark display-title">“</div>
+              <p class="quote-text display-title">${escapeHTML(card.content)}</p>
+              <div class="quote-author">— ${escapeHTML(card.author || card.title)}</div>
+            </div>`;
+        } else if (card.type === "code") {
+          bodySection = `
+            <div class="card-body">
+              <div class="card-title-row">
+                <h3 class="card-title display-title">${escapeHTML(card.title)}</h3>
+                <span class="code-badge mono-text">${escapeHTML(card.lang || "CODE")}</span>
+              </div>
+              <p class="card-desc">${escapeHTML(card.content)}</p>
+              <pre class="code-surface mono-text"><code>${escapeHTML(card.code || "")}</code></pre>
+            </div>`;
+        } else if (card.type === "palette") {
+          const swatches = (card.swatches || []).map(sw => `
+            <button type="button" data-copy-hex="${escapeHTML(sw.hex)}" class="swatch-chip" title="點擊複製 ${escapeHTML(sw.hex)}">
+              <span class="swatch-color" style="background:${escapeHTML(sw.hex)};"></span>
+              <div class="swatch-info">
+                <div class="swatch-hex mono-text">${escapeHTML(sw.hex)}</div>
+                <div class="swatch-label">${escapeHTML(sw.label)}</div>
+              </div>
+            </button>`).join("");
+          bodySection = `
+            <div class="card-body">
+              <h3 class="card-title display-title">${escapeHTML(card.title)}</h3>
+              <p class="card-desc">${escapeHTML(card.content)}</p>
+              <div class="swatch-grid">${swatches}</div>
+            </div>`;
+        } else {
+          bodySection = `
+            <div class="card-body">
+              <h3 class="card-title display-title">${escapeHTML(card.title)}</h3>
+              <p class="card-desc">${escapeHTML(card.content)}</p>
+            </div>`;
+        }
+
+        const tagsHTML = (card.tags || []).slice(0, 3).map(t => `<span class="tag-chip">#${escapeHTML(t)}</span>`).join("");
+
+        return `
+          <article class="vibe-card" data-card-id="${escapeHTML(card.id)}" style="animation-delay:${delay}ms;">
+            ${mediaSection}
+            ${bodySection}
+            <div class="card-footer-wrap">
+              ${tagsHTML ? `<div class="tag-list">${tagsHTML}</div>` : ""}
+              <div class="card-meta-bar">
+                <span class="card-cat-badge">${escapeHTML(card.category)}</span>
+                <div class="card-actions">
+                  <button type="button" data-action="like" data-id="${escapeHTML(card.id)}" class="card-act-btn ${isLiked ? "liked" : ""}" aria-label="按讚">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="${isLiked ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2">
+                      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                    </svg>
+                    <span class="mono-text" style="font-size:11px;">${likeCount}</span>
+                  </button>
+                  <button type="button" data-action="bookmark" data-id="${escapeHTML(card.id)}" class="card-act-btn ${isBookmarked ? "bookmarked" : ""}" aria-label="收藏">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="${isBookmarked ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2">
+                      <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </article>`;
+      }
+
+      function renderMasonry() {
+        const grid = $("masonryGrid");
+        const empty = $("emptyState");
+        if (!grid || !empty) return;
+        const cards = getFilteredCards();
+        const colCount = computeColumnCount();
+        const densityLabels = { auto: "自動模式", compact: "緊湊模式", relaxed: "寬鬆模式" };
+
+        $("layoutIndicator").textContent = `${colCount} 欄瀑布流 · ${densityLabels[state.density] || "自動模式"}`;
+        $("statusSummary").textContent = `顯示 ${cards.length} 張靈感卡片${state.onlyBookmarked ? "（僅收藏）" : ""}`;
+
+        if (cards.length === 0) {
+          grid.innerHTML = "";
+          empty.classList.add("visible");
+          return;
+        }
+        empty.classList.remove("visible");
+
+        const cols = Array.from({ length: colCount }, () => ({ h: 0, html: [] }));
+        cards.forEach((card, idx) => {
+          const target = idx === 0 ? cols[0] : cols.reduce((m, c) => (c.h < m.h ? c : m), cols[0]);
+          target.html.push(buildCardHTML(card, idx));
+          target.h += estimateCardWeight(card);
+        });
+
+        grid.className = `masonry-grid gap-${state.density}`;
+        grid.innerHTML = cols.map(c => `<div class="masonry-col">${c.html.join("")}</div>`).join("");
+      }
+
+      /* =====================================================================
+         6. 分類列、標籤管理、頁面設置、主題與本機狀態更新
+         ===================================================================== */
+      function renderCategoryBar() {
+        const bar = $("categoryBar");
+        if (!bar) return;
+        const cats = getAllCategories();
+        const pillsHTML = cats.map(cat => {
+          const active = state.activeCategory === cat ? "active" : "";
+          return `<button type="button" data-category="${escapeHTML(cat)}" class="pill-btn ${active}"><span>${escapeHTML(cat)}</span></button>`;
+        }).join("");
+
+        bar.innerHTML = pillsHTML + `
+          <button id="openTagModalBtn" type="button" class="pill-btn add-tag-btn" title="新增自訂分類標籤">
+            <span>＋ 新增標籤</span>
+          </button>`;
+      }
+
+      function renderTagManager() {
+        const listEl = $("tagManageList");
+        if (!listEl) return;
+        const allCards = getAllCards();
+        if (state.categories.length === 0) {
+          listEl.innerHTML = `<div style="font-size:12px; color:var(--text-muted); text-align:center; padding:14px 0;">目前沒有任何分類標籤，請點擊右上角新增標籤。</div>`;
+          return;
+        }
+        listEl.innerHTML = state.categories.map(cat => {
+          const count = allCards.filter(c => c.category === cat).length;
+          return `
+            <div class="tag-manage-item">
+              <div class="tag-manage-meta">
+                <strong style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHTML(cat)}</strong>
+                <span class="tag-count-badge">· ${count} 張卡片</span>
+              </div>
+              <button type="button" data-req-delete-tag="${escapeHTML(cat)}" class="danger-btn" style="padding:4px 10px; font-size:11px;">刪除</button>
+            </div>`;
+        }).join("");
+      }
+
+      function executeDeleteTag(tagName) {
+        const allCards = getAllCards();
+        const affected = allCards.filter(c => c.category === tagName);
+
+        state.categories = state.categories.filter(c => c !== tagName);
+        safeSaveJSON(STORAGE_KEYS.categories, state.categories);
+
+        let customChanged = false;
+        affected.forEach(card => {
+          const customIdx = state.customCards.findIndex(c => c.id === card.id);
+          if (customIdx !== -1) {
+            state.customCards[customIdx].category = UNCATEGORIZED;
+            customChanged = true;
+          } else {
+            state.categoryOverrides[card.id] = UNCATEGORIZED;
+          }
+        });
+        if (customChanged) safeSaveJSON(STORAGE_KEYS.cards, state.customCards);
+        safeSaveJSON(STORAGE_KEYS.categoryOverrides, state.categoryOverrides);
+
+        let viewFallback = false;
+        if (state.activeCategory === tagName) {
+          state.activeCategory = "全部";
+          viewFallback = true;
+        }
+
+        renderCategoryBar();
+        syncCategoryDropdown();
+        renderTagManager();
+        renderMasonry();
+
+        const fallbackNote = viewFallback ? "，已自動切回「全部」視角" : "";
+        showToast(`已刪除標籤「${tagName}」，${affected.length} 張卡片已歸入「未分類」${fallbackNote}`);
+      }
+
+      function syncCategoryDropdown() {
+        const select = $("inputCategory");
+        if (!select) return;
+        const opts = state.categories.length > 0 ? state.categories : [UNCATEGORIZED];
+        select.innerHTML = opts.map(c => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join("");
+      }
+
+      function applySettings() {
+        const t = state.settings.title || DEFAULT_SETTINGS.title;
+        const s = state.settings.subtitle || DEFAULT_SETTINGS.subtitle;
+        $("siteTitle").textContent = t;
+        $("siteSubtitle").textContent = s;
+        $("footerBrand").textContent = `${t} · ${s}`;
+        document.title = `${t} · ${s}`;
+      }
+
+      function applyTheme(name) {
+        state.theme = name;
+        document.documentElement.setAttribute("data-theme", name);
+        try { localStorage.setItem(STORAGE_KEYS.theme, name); } catch {}
+        document.querySelectorAll(".theme-btn").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.themeBtn === name);
+        });
+      }
+
+      function applyDensity(mode) {
+        state.density = mode;
+        try { localStorage.setItem(STORAGE_KEYS.density, mode); } catch {}
+        document.querySelectorAll(".density-btn").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.density === mode);
+        });
+        renderMasonry();
+      }
+
+      function updateBookmarkBadge() {
+        const activeIds = new Set(getAllCards().map(c => c.id));
+        const count = Object.entries(state.bookmarkedMap).filter(([id, v]) => v && activeIds.has(id)).length;
+        $("bookmarkCount").textContent = String(count);
+        $("bookmarkFilterBtn").classList.toggle("active", state.onlyBookmarked);
+      }
+
+      function updateStorageStats() {
+        let totalBytes = 0;
+        try {
+          Object.values(STORAGE_KEYS).forEach(k => {
+            const val = localStorage.getItem(k);
+            if (val) totalBytes += (k.length + val.length) * 2;
+          });
+        } catch {}
+        $("statCardCount").textContent = `${getAllCards().length} 張（含 ${state.customCards.length} 張自訂）`;
+        $("statStorageSize").textContent = `${(totalBytes / 1024).toFixed(2)} KB`;
+        $("statBoundFile").textContent = state.boundFileName || "尚未綁定";
+        $("storageBoundDot").classList.toggle("bound", !!state.boundFileName);
+        $("storageBtnLabel").textContent = state.boundFileName ? state.boundFileName : "本機存檔";
+      }
+
+      /* =====================================================================
+         7. 燈箱詳情與封面選擇器
+         ===================================================================== */
+      function renderCoverPicker() {
+        const container = $("coverOptions");
+        if (!container) return;
+        container.innerHTML = COVER_KEYS.map(key => {
+          const art = SVG_COVERS[key];
+          const active = state.selectedCover === key ? "active" : "";
+          return `<button type="button" data-pick-cover="${key}" class="cover-pick-btn ${active}" title="${art.name}">${art.svg}</button>`;
+        }).join("");
+      }
+
+      function syncModalActionButtons(card) {
+        const liked = !!state.likedMap[card.id];
+        const bookmarked = !!state.bookmarkedMap[card.id];
+        const likeBtn = $("modalLikeBtn");
+        const bmBtn = $("modalBookmarkBtn");
+        likeBtn.classList.toggle("active", liked);
+        likeBtn.innerHTML = `<span>${liked ? "❤️" : "🤍"}</span><span>${getLikeCount(card)}</span>`;
+        bmBtn.classList.toggle("active", bookmarked);
+        bmBtn.innerHTML = `<span>${bookmarked ? "🔖 已收藏" : "📑 收藏"}</span>`;
+      }
+
+      function openDetailModal(cardId) {
+        const card = getAllCards().find(c => c.id === cardId);
+        if (!card) return;
+        state.activeModalCardId = cardId;
+        const typeNames = { visual: "VISUAL ART", quote: "EDITORIAL QUOTE", code: "CODE NOTE", palette: "COLOR PALETTE" };
+
+        const catSelect = $("modalCategorySelect");
+        const catOptions = [...state.categories];
+        if (!catOptions.includes(UNCATEGORIZED)) catOptions.push(UNCATEGORIZED);
+        if (!catOptions.includes(card.category)) catOptions.unshift(card.category);
+        catSelect.innerHTML = catOptions.map(c => `<option value="${escapeHTML(c)}" ${c === card.category ? "selected" : ""}>${escapeHTML(c)}</option>`).join("");
+        $("modalTypeBadge").textContent = `${typeNames[card.type] || "NOTE"} · ${card.createdAt || "剛剛"}`;
+
+        let bodyHTML = "";
+        if (card.type === "visual") {
+          const art = SVG_COVERS[card.cover] || SVG_COVERS.auroraWave;
+          bodyHTML += `<div class="cover-art" style="border-radius:12px; border:1px solid var(--border-subtle); aspect-ratio:${art.aspect};">${art.svg}</div>`;
+        }
+        bodyHTML += `<h2 class="display-title" style="font-size:20px; font-weight:700;">${escapeHTML(card.title)}</h2>`;
+        bodyHTML += `<p style="font-size:14px; line-height:1.75; color:var(--text-secondary); white-space:pre-line;">${escapeHTML(card.content)}</p>`;
+
+        if (card.author) {
+          bodyHTML += `<div style="font-size:12px; color:var(--text-muted);">— ${escapeHTML(card.author)}</div>`;
+        }
+        if (card.code) {
+          bodyHTML += `<pre class="code-surface mono-text" style="font-size:12px;"><code>${escapeHTML(card.code)}</code></pre>`;
+        }
+        if (Array.isArray(card.swatches) && card.swatches.length) {
+          bodyHTML += `<div class="swatch-grid">${card.swatches.map(sw => `
+            <button type="button" data-copy-hex="${escapeHTML(sw.hex)}" class="swatch-chip" title="點擊複製 ${escapeHTML(sw.hex)}">
+              <span class="swatch-color" style="background:${escapeHTML(sw.hex)};"></span>
+              <div class="swatch-info">
+                <div class="swatch-hex mono-text">${escapeHTML(sw.hex)}</div>
+                <div class="swatch-label">${escapeHTML(sw.label)}</div>
+              </div>
+            </button>`).join("")}</div>`;
+        }
+        if (Array.isArray(card.tags) && card.tags.length) {
+          bodyHTML += `<div class="tag-list">${card.tags.map(t => `<span class="tag-chip">#${escapeHTML(t)}</span>`).join("")}</div>`;
+        }
+
+        $("modalBody").innerHTML = bodyHTML;
+        syncModalActionButtons(card);
+        openModal("detailModal");
+      }
+
+      /* =====================================================================
+         8. 綁定所有互動事件
+         ===================================================================== */
+      function bindEvents() {
+        // 通用關閉 Modal 按鈕與點擊背景關閉
+        document.querySelectorAll("[data-close-modal]").forEach(btn => {
+          btn.addEventListener("click", () => closeModal(btn.dataset.closeModal));
+        });
+        document.querySelectorAll(".modal-backdrop").forEach(backdrop => {
+          backdrop.addEventListener("click", e => {
+            if (e.target === backdrop) closeModal(backdrop.id);
+          });
+        });
+        window.addEventListener("keydown", e => {
+          if (e.key === "Escape") closeAllModals();
+        });
+
+        // 主題與密度切換
+        document.querySelectorAll(".theme-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            applyTheme(btn.dataset.themeBtn);
+            const names = { aurora: "極光暗夜", editorial: "晨光畫報", cyber: "賽博終端" };
+            showToast(`已切換主題：${names[btn.dataset.themeBtn] || btn.dataset.themeBtn}`);
+          });
+        });
+        document.querySelectorAll(".density-btn").forEach(btn => {
+          btn.addEventListener("click", () => applyDensity(btn.dataset.density));
+        });
+
+        // 分類列事件（切換篩選、開啟新增標籤）
+        $("categoryBar").addEventListener("click", e => {
+          if (e.target.closest("#openTagModalBtn")) {
+            $("newTagInput").value = "";
+            openModal("tagModal");
+            setTimeout(() => $("newTagInput").focus(), 50);
+            return;
+          }
+          const catBtn = e.target.closest("[data-category]");
+          if (catBtn) {
+            state.activeCategory = catBtn.dataset.category;
+            renderCategoryBar();
+            renderMasonry();
+          }
+        });
+
+        // 新增標籤表單
+        $("tagForm").addEventListener("submit", e => {
+          e.preventDefault();
+          const name = $("newTagInput").value.trim();
+          if (!name) return;
+          if (name === "全部" || name === UNCATEGORIZED || state.categories.includes(name)) {
+            showToast("此分類名稱已存在或為系統保留字");
+            return;
+          }
+          state.categories.push(name);
+          safeSaveJSON(STORAGE_KEYS.categories, state.categories);
+          renderCategoryBar();
+          syncCategoryDropdown();
+          renderTagManager();
+          closeModal("tagModal");
+          showToast(`已新增分類標籤「${name}」`);
+        });
+
+        // 設置彈窗內的標籤管理（新增與防手滑刪除確認）
+        $("settingsAddTagBtn").addEventListener("click", () => {
+          $("newTagInput").value = "";
+          openModal("tagModal");
+          setTimeout(() => $("newTagInput").focus(), 50);
+        });
+        $("tagManageList").addEventListener("click", e => {
+          const delBtn = e.target.closest("[data-req-delete-tag]");
+          if (!delBtn) return;
+          const tagName = delBtn.dataset.reqDeleteTag;
+          const count = getAllCards().filter(c => c.category === tagName).length;
+          state.pendingDeleteTag = tagName;
+          $("deleteTagMessage").textContent =
+            `確定要刪除標籤「${tagName}」嗎？此標籤下共有 ${count} 張卡片，刪除後所有卡片將完整保留並自動歸入「未分類」。`;
+          openModal("deleteTagModal");
+        });
+        $("confirmDeleteTagBtn").addEventListener("click", () => {
+          if (!state.pendingDeleteTag) return;
+          const target = state.pendingDeleteTag;
+          state.pendingDeleteTag = null;
+          closeModal("deleteTagModal");
+          executeDeleteTag(target);
+        });
+
+        // 燈箱內重新指派卡片分類
+        $("modalCategorySelect").addEventListener("change", e => {
+          const id = state.activeModalCardId;
+          const newCat = e.target.value;
+          if (!id || !newCat) return;
+          const customIdx = state.customCards.findIndex(c => c.id === id);
+          if (customIdx !== -1) {
+            state.customCards[customIdx].category = newCat;
+            safeSaveJSON(STORAGE_KEYS.cards, state.customCards);
+          } else {
+            state.categoryOverrides[id] = newCat;
+            safeSaveJSON(STORAGE_KEYS.categoryOverrides, state.categoryOverrides);
+          }
+          if (state.activeCategory === UNCATEGORIZED && !hasUncategorizedCards()) {
+            state.activeCategory = "全部";
+          }
+          renderCategoryBar();
+          renderTagManager();
+          renderMasonry();
+          showToast(`已將卡片重新分類至「${newCat}」`);
+        });
+
+        // 搜尋欄
+        const searchInput = $("searchInput");
+        const clearBtn = $("clearSearchBtn");
+        searchInput.addEventListener("input", e => {
+          state.searchQuery = e.target.value;
+          clearBtn.classList.toggle("visible", !!state.searchQuery);
+          renderMasonry();
+        });
+        clearBtn.addEventListener("click", () => {
+          searchInput.value = "";
+          state.searchQuery = "";
+          clearBtn.classList.remove("visible");
+          renderMasonry();
+        });
+
+        // 收藏篩選與重設篩選
+        $("bookmarkFilterBtn").addEventListener("click", () => {
+          state.onlyBookmarked = !state.onlyBookmarked;
+          updateBookmarkBadge();
+          renderMasonry();
+        });
+        $("resetFiltersBtn").addEventListener("click", () => {
+          state.activeCategory = "全部";
+          state.searchQuery = "";
+          state.onlyBookmarked = false;
+          searchInput.value = "";
+          clearBtn.classList.remove("visible");
+          renderCategoryBar();
+          updateBookmarkBadge();
+          renderMasonry();
+        });
+
+        // 瀑布流卡片互動代理
+        $("masonryGrid").addEventListener("click", e => {
+          const swatch = e.target.closest("[data-copy-hex]");
+          if (swatch) {
+            e.stopPropagation();
+            copyText(swatch.dataset.copyHex, `已複製色票 ${swatch.dataset.copyHex}`);
+            return;
+          }
+          const act = e.target.closest("[data-action]");
+          if (act) {
+            e.stopPropagation();
+            const id = act.dataset.id;
+            if (act.dataset.action === "like") {
+              state.likedMap[id] = !state.likedMap[id];
+              safeSaveJSON(STORAGE_KEYS.likes, state.likedMap);
+              const card = getAllCards().find(c => c.id === id);
+              if (card) {
+                const liked = !!state.likedMap[id];
+                act.classList.toggle("liked", liked);
+                const svg = act.querySelector("svg");
+                svg.setAttribute("fill", liked ? "currentColor" : "none");
+                svg.classList.remove("heart-pop");
+                void svg.offsetWidth;
+                svg.classList.add("heart-pop");
+                act.querySelector("span").textContent = String(getLikeCount(card));
+              }
+            } else if (act.dataset.action === "bookmark") {
+              state.bookmarkedMap[id] = !state.bookmarkedMap[id];
+              safeSaveJSON(STORAGE_KEYS.bookmarks, state.bookmarkedMap);
+              updateBookmarkBadge();
+              showToast(state.bookmarkedMap[id] ? "已加入靈感收藏" : "已移出收藏");
+              if (state.onlyBookmarked) renderMasonry();
+              else {
+                const marked = !!state.bookmarkedMap[id];
+                act.classList.toggle("bookmarked", marked);
+                act.querySelector("svg").setAttribute("fill", marked ? "currentColor" : "none");
+              }
+            }
+            return;
+          }
+          const cardEl = e.target.closest("[data-card-id]");
+          if (cardEl) openDetailModal(cardEl.dataset.cardId);
+        });
+
+        // 燈箱內部按鈕
+        $("detailModal").addEventListener("click", e => {
+          const swatch = e.target.closest("[data-copy-hex]");
+          if (swatch) copyText(swatch.dataset.copyHex, `已複製色票 ${swatch.dataset.copyHex}`);
+        });
+        $("modalLikeBtn").addEventListener("click", () => {
+          const card = getAllCards().find(c => c.id === state.activeModalCardId);
+          if (!card) return;
+          state.likedMap[card.id] = !state.likedMap[card.id];
+          safeSaveJSON(STORAGE_KEYS.likes, state.likedMap);
+          syncModalActionButtons(card);
+          renderMasonry();
+        });
+        $("modalBookmarkBtn").addEventListener("click", () => {
+          const card = getAllCards().find(c => c.id === state.activeModalCardId);
+          if (!card) return;
+          state.bookmarkedMap[card.id] = !state.bookmarkedMap[card.id];
+          safeSaveJSON(STORAGE_KEYS.bookmarks, state.bookmarkedMap);
+          updateBookmarkBadge();
+          syncModalActionButtons(card);
+          renderMasonry();
+        });
+        $("modalCopyBtn").addEventListener("click", () => {
+          const card = getAllCards().find(c => c.id === state.activeModalCardId);
+          if (!card) return;
+          const txt = card.code ? `${card.title}\n\n${card.content}\n\n${card.code}` : `${card.title}\n\n${card.content}`;
+          copyText(txt, "已複製完整靈感內文");
+        });
+        $("modalDeleteBtn").addEventListener("click", () => {
+          const id = state.activeModalCardId;
+          if (!id) return;
+          const isCustom = state.customCards.some(c => c.id === id);
+          if (isCustom) {
+            state.customCards = state.customCards.filter(c => c.id !== id);
+            safeSaveJSON(STORAGE_KEYS.cards, state.customCards);
+          } else {
+            if (!state.deletedIds.includes(id)) state.deletedIds.push(id);
+            safeSaveJSON(STORAGE_KEYS.deletedIds, state.deletedIds);
+          }
+          closeModal("detailModal");
+          updateBookmarkBadge();
+          renderCategoryBar();
+          renderTagManager();
+          renderMasonry();
+          showToast("已刪除該卡片");
+        });
+
+        // 新增卡片
+        $("openCreateBtn").addEventListener("click", () => {
+          syncCategoryDropdown();
+          renderCoverPicker();
+          openModal("createModal");
+          setTimeout(() => $("inputTitle").focus(), 50);
+        });
+        $("inputType").addEventListener("change", e => {
+          $("coverPickerGroup").style.display = e.target.value === "visual" ? "flex" : "none";
+        });
+        $("coverOptions").addEventListener("click", e => {
+          const btn = e.target.closest("[data-pick-cover]");
+          if (!btn) return;
+          state.selectedCover = btn.dataset.pickCover;
+          renderCoverPicker();
+        });
+        $("createForm").addEventListener("submit", e => {
+          e.preventDefault();
+          const title = $("inputTitle").value.trim();
+          const category = $("inputCategory").value || UNCATEGORIZED;
+          const type = $("inputType").value;
+          const rawContent = $("inputContent").value.trim();
+          const rawTags = $("inputTags").value.trim();
+          if (!title || !rawContent) return;
+
+          const tags = rawTags ? rawTags.split(/[\s,，#]+/).map(t => t.trim()).filter(Boolean).slice(0, 5) : [category];
+          state.customCards.unshift({
+            id: "custom-" + Date.now(),
+            type, category, title,
+            content: type === "code" ? "使用者自訂程式碼筆記片段" : rawContent,
+            code: type === "code" ? rawContent : undefined,
+            lang: type === "code" ? "Snippet" : undefined,
+            cover: type === "visual" ? state.selectedCover : undefined,
+            author: type === "quote" ? state.settings.title : undefined,
+            tags, likes: 1, createdAt: "剛剛"
+          });
+          safeSaveJSON(STORAGE_KEYS.cards, state.customCards);
+          if (state.activeCategory !== "全部" && state.activeCategory !== category) {
+            state.activeCategory = "全部";
+          }
+          state.onlyBookmarked = false;
+          renderCategoryBar();
+          renderTagManager();
+          updateBookmarkBadge();
+          e.target.reset();
+          $("coverPickerGroup").style.display = "flex";
+          closeModal("createModal");
+          renderMasonry();
+          showToast("✨ 新靈感卡片已加入瀑布流最前方！");
+        });
+
+        // 本機存檔與 File System Access API
+        $("openStorageBtn").addEventListener("click", () => {
+          updateStorageStats();
+          openModal("storageModal");
+        });
+
+        $("fsSaveBtn").addEventListener("click", async () => {
+          if (!window.showSaveFilePicker) {
+            showToast("目前瀏覽器不支援直接指定本機檔案，請使用下方「匯出 JSON 備份」");
+            return;
+          }
+          try {
+            const handle = await window.showSaveFilePicker({
+              suggestedName: "masonry_vibe_backup.json",
+              types: [{ description: "JSON 資料檔", accept: { "application/json": [".json"] } }]
+            });
+            const writable = await handle.createWritable();
+            await writable.write(JSON.stringify(buildExportPayload(), null, 2));
+            await writable.close();
+            state.fileHandle = handle;
+            state.boundFileName = handle.name;
+            updateStorageStats();
+            showToast(`已儲存至本機檔案：${handle.name}`);
+          } catch (err) {
+            if (err && err.name !== "AbortError") showToast("儲存失敗，請改用匯出 JSON 備份");
+          }
+        });
+
+        $("fsOpenBtn").addEventListener("click", async () => {
+          if (!window.showOpenFilePicker) {
+            $("importFileInput").click();
+            return;
+          }
+          try {
+            const [handle] = await window.showOpenFilePicker({
+              types: [{ description: "JSON 資料檔", accept: { "application/json": [".json"] } }]
+            });
+            const file = await handle.getFile();
+            const text = await file.text();
+            applyImportedPayload(JSON.parse(text));
+            state.fileHandle = handle;
+            state.boundFileName = handle.name;
+            updateStorageStats();
+            showToast(`已從本機載入：${handle.name}`);
+          } catch (err) {
+            if (err && err.name !== "AbortError") showToast("讀取檔案失敗，請確認為有效 JSON");
+          }
+        });
+
+        $("exportJsonBtn").addEventListener("click", () => {
+          const blob = new Blob([JSON.stringify(buildExportPayload(), null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "masonry_vibe_backup.json";
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast("已下載 JSON 備份檔");
+        });
+
+        $("importJsonBtn").addEventListener("click", () => {
+          $("importFileInput").click();
+        });
+
+        $("importFileInput").addEventListener("change", e => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              applyImportedPayload(JSON.parse(reader.result));
+              updateStorageStats();
+              showToast(`已還原備份：${file.name}`);
+            } catch {
+              showToast("匯入失敗：檔案格式不正確");
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = "";
+        });
+
+        // 恢復預設資料（二次點擊確認，不使用 confirm()）
+        const restoreBtn = $("restoreDefaultBtn");
+        let restoreArmed = false;
+        let restoreTimer = null;
+        restoreBtn.addEventListener("click", () => {
+          if (!restoreArmed) {
+            restoreArmed = true;
+            restoreBtn.textContent = "再點一次確認恢復預設";
+            restoreTimer = setTimeout(() => {
+              restoreArmed = false;
+              restoreBtn.textContent = "恢復預設範例資料";
+            }, 3000);
+            return;
+          }
+          clearTimeout(restoreTimer);
+          restoreArmed = false;
+          restoreBtn.textContent = "恢復預設範例資料";
+          state.customCards = [];
+          state.deletedIds = [];
+          state.categories = [...DEFAULT_CATEGORIES];
+          state.categoryOverrides = {};
+          state.likedMap = {};
+          state.bookmarkedMap = {};
+          state.settings = { ...DEFAULT_SETTINGS };
+          state.activeCategory = "全部";
+          state.onlyBookmarked = false;
+          Object.values(STORAGE_KEYS).forEach(k => { try { localStorage.removeItem(k); } catch {} });
+          applySettings();
+          renderCategoryBar();
+          syncCategoryDropdown();
+          renderTagManager();
+          updateBookmarkBadge();
+          updateStorageStats();
+          renderMasonry();
+          showToast("已恢復為預設範例資料");
+        });
+
+        // 頁面設置
+        $("openSettingsBtn").addEventListener("click", () => {
+          $("settingSiteTitle").value = state.settings.title;
+          $("settingSiteSubtitle").value = state.settings.subtitle;
+          renderTagManager();
+          openModal("settingsModal");
+        });
+        $("settingsForm").addEventListener("submit", e => {
+          e.preventDefault();
+          state.settings = {
+            title: $("settingSiteTitle").value.trim() || DEFAULT_SETTINGS.title,
+            subtitle: $("settingSiteSubtitle").value.trim() || DEFAULT_SETTINGS.subtitle
+          };
+          safeSaveJSON(STORAGE_KEYS.settings, state.settings);
+          applySettings();
+          closeModal("settingsModal");
+          showToast("頁面設置已儲存");
+        });
+        $("resetSettingsBtn").addEventListener("click", () => {
+          state.settings = { ...DEFAULT_SETTINGS };
+          safeSaveJSON(STORAGE_KEYS.settings, state.settings);
+          $("settingSiteTitle").value = state.settings.title;
+          $("settingSiteSubtitle").value = state.settings.subtitle;
+          applySettings();
+          showToast("已恢復預設網頁名稱與標語");
+        });
+
+        // 開源提示彈窗與下載本頁 HTML 原始碼
+        $("openNoticeBtn").addEventListener("click", () => {
+          try {
+            $("dontShowNoticeCheck").checked = localStorage.getItem(STORAGE_KEYS.hideNotice) === "1";
+          } catch {}
+          openModal("noticeModal");
+        });
+        $("closeNoticeConfirmBtn").addEventListener("click", () => {
+          const hide = $("dontShowNoticeCheck").checked;
+          try {
+            if (hide) localStorage.setItem(STORAGE_KEYS.hideNotice, "1");
+            else localStorage.removeItem(STORAGE_KEYS.hideNotice);
+          } catch {}
+          closeModal("noticeModal");
+        });
+        $("downloadHtmlBtn").addEventListener("click", () => {
+          const clone = document.documentElement.cloneNode(true);
+          clone.querySelectorAll(".modal-backdrop").forEach(m => m.classList.remove("open"));
+          const htmlStr = "<!doctype html>\n" + clone.outerHTML;
+          const blob = new Blob([htmlStr], { type: "text/html;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "index.html";
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast("已開始下載本頁 HTML 原始碼 (index.html)");
+        });
+
+        // 視窗縮放防抖重排
+        let resizeTimer = null;
+        let lastCols = computeColumnCount();
+        window.addEventListener("resize", () => {
+          clearTimeout(resizeTimer);
+          resizeTimer = setTimeout(() => {
+            const next = computeColumnCount();
+            if (next !== lastCols) {
+              lastCols = next;
+              renderMasonry();
+            }
+          }, 120);
+        });
+      }
+
+      // 啟動應用
+      function boot() {
+        initState();
+        applySettings();
+        renderCategoryBar();
+        syncCategoryDropdown();
+        renderTagManager();
+        updateBookmarkBadge();
+        applyTheme(state.theme);
+        applyDensity(state.density);
+        updateStorageStats();
+        bindEvents();
+
+        try {
+          if (localStorage.getItem(STORAGE_KEYS.hideNotice) !== "1") {
+            openModal("noticeModal");
+          }
+        } catch {
+          openModal("noticeModal");
+        }
+      }
+
+      if (document.readyState === "loading") {
+        window.addEventListener("DOMContentLoaded", boot);
+      } else {
+        boot();
+      }
+    })();
+  </script>
+</body>
+</html>
